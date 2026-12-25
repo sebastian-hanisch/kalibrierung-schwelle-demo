@@ -233,7 +233,7 @@ def verdict_threshold(r: int, label: str, st: dict, pop_regret_05: float, reps_:
 def verdict_calibration(label: str, g: dict, gap: float, rank_ece: int, rank_brier: int, rank_regret: int, r: int, n_reps: int) -> tuple[str, str]:
     """Kernfrage 2: Stimmt p̂ als Häufigkeit? `g` ist `good_stats` des Modells (Mittel, Streuung)."""
     slope, sd = g["slope"]
-    text = (f"{label}: Steigung der Kalibrierung auf den Testdaten {de(slope, 2)} ± {de(sd, 2)} (1 hieße kalibriert, {n_reps} Trainingsmengen); größter Betrag von mittlerem p̂ minus "
+    text = (f"{label}: Steigung der Kalibrierung auf den Testdaten {de(slope, 2)} ± {de(sd, 2)} (Zielwert 1, {n_reps} Trainingsmengen); größter Betrag von mittlerem p̂ minus "
             f"Anteil Standgeld im Training {sci(gap)}. ECE (10 gleich breite Fächer) {de(g['ece10'][0], 3)}, Rang {rank_ece} von {len(M.MODEL_KEYS)} (1 = kleinster); "
             f"Rang nach Brier {rank_brier}; Rang nach Regret bei r = {r} {rank_regret}.")
     if abs(slope - 1.0) <= 0.1 + 1e-9:

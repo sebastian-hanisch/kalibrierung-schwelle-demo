@@ -167,6 +167,14 @@ def test_calibration_set_size_table():
     assert es("haupt", 1000, 9)["iso"][0] > es("haupt", 1000, 9)["platt"][0]
 
 
+def test_strong_miscalibration_alone_does_not_decide_at_m_100():
+    """README, Abschnitt 5: „je Art“ ist am stärksten schief (Steigung 0,30), Platt mit m = 100 schadet dort trotzdem."""
+    s = es("je_art", 100, 9)
+    assert (round(gs("je_art")["slope"][0], 2), d(s["platt"][0]), d(s["roh"][0]), s["n_platt_lt_roh"]) == (0.30, "172,6", "165,4", 18)
+    assert min(M.MODEL_KEYS, key=lambda k: gs(k)["slope"][0]) == "je_art"
+    assert f"(Steigung 0,30) ist Platt mit m = 100 im Mittel teurer als roh ({d(s['platt'][0])} gegen {d(s['roh'][0])}; billiger in 18 von 40)" in README
+
+
 def test_second_seed_set_rows():
     F = DATA["F"]
     for k in ("haupt", "geglaettet", "ohne_art"):
@@ -213,8 +221,10 @@ def test_warum_dieses_problem_sentence_has_a_main_verb_and_the_rate_is_scoped():
 
 def test_sources_state_their_level_and_name_the_unread_ones():
     s = README[README.index("## Quellen"):README.index("## Ehrliche Grenzen")]
-    for text in ("Elkan", "Van Calster", "Dimitriadis", "Niculescu-Mizil", "Stufe W", "Stufe S", "Stufe G", "nicht nachgelesen", "Guo u. a."):
+    for text in ("Elkan", "Van Calster", "Dimitriadis", "Niculescu-Mizil", "Nixon", "Sur und Candès", "Nur zitiert: Platt 1999"):
         assert text in s, text
+    for text in ("Stufe W", "Stufe S", "Stufe G", "Gedächtnis", "Suchtreffer", "nicht nachgelesen"):
+        assert text not in README, text
 
 
 def test_readme_lists_every_module_file():

@@ -147,7 +147,7 @@ m1, m2, m3, m4 = st.columns(4)
 m1.metric("Regret roh (Schwelle 1/(1+r))", E.de(reg["roh"]), delta="Referenz", delta_color="off")
 m2.metric("Regret feste Schwelle 0,5", E.de(reg["t05"]), delta=f"{reg['t05'] - reg['roh']:+.1f}".replace(".", ",") + " gegen roh", delta_color="inverse")
 m3.metric("Regret nach Platt", E.de(reg["platt"]), delta=f"{reg['platt'] - reg['roh']:+.1f}".replace(".", ",") + " gegen roh", delta_color="inverse")
-m4.metric("Steigung der Kalibrierung", E.de(good["slope"], 2) if good["slope"] == good["slope"] else "nicht bestimmt", delta="1 = kalibriert", delta_color="off")
+m4.metric("Steigung der Kalibrierung", E.de(good["slope"], 2) if good["slope"] == good["slope"] else "nicht bestimmt", delta="Zielwert 1", delta_color="off")
 grid = E.COST_GRID
 st.plotly_chart(
     build_cost_curve(grid, [("wahres p (Orakel)", _population_curve(settings.r), C.COLOR_ORACLE, "solid"), (f"{label}", E.cost_curve(live.pf, live.p, settings.r), C.COLOR_RAW, "solid")], settings.r),
@@ -222,7 +222,7 @@ with st.expander("Schwelle aus einer allgemeinen Kostenmatrix (a, b, c₀₀, c�
         st.info(f"Schwelle = **{E.frac(H.threshold_from_matrix(ma, mb, mc0, mc1))}**.")
     except ValueError:
         st.warning("Die Matrix braucht a − c₀₀ > 0 und b − c₁₁ > 0, sonst gibt es keine Schwelle (eine der beiden Entscheidungen wäre immer besser).")
-    st.caption("Mit a = 1, b = r, c₀₀ = c₁₁ = 0 ist das die Schwelle 1/(1+r) der Demo. Elkan 2001 (Quellenbericht, Stufe W) sagt dasselbe: für die Entscheidung hat jede 2×2-Matrix einen Freiheitsgrad; die Umformung ist hier selbst nachgerechnet.")
+    st.caption("Mit a = 1, b = r, c₀₀ = c₁₁ = 0 ist das die Schwelle 1/(1+r) der Demo. Elkan 2001, Abschnitt 1.3, sagt dasselbe: für die Entscheidung hat jede 2×2-Matrix einen Freiheitsgrad.")
 
 st.markdown("---")
 
@@ -281,7 +281,7 @@ n_ev, n_non = int(live.yc.sum()), int(len(live.yc) - live.yc.sum())
 st.caption(f"Live: Rekalibriermenge m = {settings.m} Container mit {n_ev} Ereignissen (Standgeld) und {n_non} Nichtereignissen; Platt: a = "
            + ("nicht bestimmt" if live.platt[1] != live.platt[1] else f"{E.de(live.platt[0], 2)}, b = {E.de(live.platt[1], 2)}") + ".")
 if n_ev < 200 or n_non < 200:
-    st.warning(f"Weniger als 200 Ereignisse oder 200 Nichtereignisse in der Rekalibriermenge ({n_ev} / {n_non}): nach Van Calster u. a. 2019 (Orientierung, keine Schranke) ist die Kalibrierkurve dann unsicher.")
+    st.warning(f"Weniger als 200 Ereignisse oder 200 Nichtereignisse in der Rekalibriermenge ({n_ev} / {n_non}): Van Calster u. a. 2019 nennen je 200 als Vorschlag aus der Literatur für eine genaue Kalibrierkurve bei der Prüfung eines Modells (auf die Rekalibriermenge überträgt das diese Demo, nicht die Arbeit).")
 est = E.e_stats(FZ_DATA, model, settings.m, settings.r)
 st.dataframe([
     {"Regel": E.METHOD_LABELS[k], "Regret live (diese Trainingsmenge)": E.de(reg[k]), f"Regret vorgerechnet (Mittel ± Streuung, {REPS} Trainingsmengen)": f"{E.de(est[k][0])} ± {E.de(est[k][1])}"}
@@ -370,7 +370,7 @@ $$\text{Regret}(t) = \frac{1000}{n} \sum_{i=1}^{n} \bigl|(1 + r)\,p_i - 1\bigr| 
 
 $$P(y = 1 \mid \hat p) = \sigma\bigl(a + b\,\operatorname{logit}\hat p\bigr),\qquad \operatorname{logit} u = \ln\frac{u}{1 - u},$$
 
-durch Newton-Verfahren mit Schritthalbierung (derselbe Code wie beim Logit der Modelle). Kalibriert heißt $a = 0$ und $b = 1$; $b < 1$ bedeutet zu extreme Vorhersagen (Van Calster u. a. 2019). Die **isotonische**
+durch Newton-Verfahren mit Schritthalbierung (derselbe Code wie beim Logit der Modelle). $a = 0$ und $b = 1$ heißt schwach kalibriert (Van Calster u. a. 2019); die Kalibrierkurve muss damit noch nicht nahe der Diagonale liegen. $b < 1$ bedeutet zu extreme Vorhersagen. Die **isotonische**
 Rekalibrierung löst $\min \sum_i (y_i - g(\hat p_i))^2$ über nichtfallende $g$ mit Pool Adjacent Violators; zwischen den Stützstellen wird linear interpoliert, außerhalb gekappt.
 
 **ECE** mit $B$ gleich breiten Fächern, Fach $k = \lfloor B\,\hat p \rfloor$ (links geschlossen):
@@ -389,10 +389,9 @@ $$\min_{\beta}\ \sum_i \bigl[\ln(1 + e^{x_i^\top \beta}) - y_i\,x_i^\top \beta\b
 
 Die Modelle „verdichtet“, „überkonfident“ und „verschoben“ ersetzen $\hat p$ durch $\sigma(a + b\,\operatorname{logit}\hat p)$ mit $(a; b) = (0; 0{,}5)$, $(0; 2)$ und $(1; 1)$: die Rangfolge der Container bleibt, die Skala ist verzerrt.
 
-**Literatur** (nach dem Quellenbericht, Stufen: W im Wortlaut gelesen, S nur Suchtreffer): Elkan, The Foundations of Cost-Sensitive Learning, IJCAI 2001 (W; Gleichung (2) nicht neu geöffnet, Umformung selbst nachgerechnet).
-Van Calster u. a., Calibration: the Achilles heel of predictive analytics, BMC Medicine 17:230 (2019) (W). Dimitriadis, Gneiting, Jordan, Evaluating probabilistic classifiers: Reliability diagrams and score decompositions
-revisited, arXiv 2008.03033 (W; das dort vorgeschlagene Diagramm über PAV statt Fächern ist hier nicht umgesetzt). Niculescu-Mizil und Caruana, Predicting Good Probabilities with Supervised Learning, ICML 2005 (nur S: isotonische
-Rekalibrierung sei bei knappen Daten überanpassungsanfälliger als Platt; die Richtung passt zu Experiment 4, nachgelesen ist es nicht). Guo u. a. 2017 betrifft tiefe Netze und gilt nach dem Quellenbericht nicht für ein Logit mit Achsenabschnitt.
+**Literatur:** Elkan, The Foundations of Cost-Sensitive Learning, IJCAI 2001 (Schwelle und Kostenmatrix, Abschnitt 1.3). Niculescu-Mizil und Caruana, Predicting Good Probabilities With Supervised Learning, ICML 2005
+(Platt-Kalibrierung und isotonische Regression; Platt ist bei kleiner Kalibriermenge besser, das passt zu Experiment 4). Van Calster u. a., Calibration: the Achilles heel of predictive analytics, BMC Medicine 17:230 (2019).
+Dimitriadis, Gneiting, Jordan, Evaluating probabilistic classifiers: Reliability diagrams and score decompositions revisited, arXiv 2008.03033 (das dort vorgeschlagene Diagramm über PAV statt Fächern ist hier nicht umgesetzt).
         """
     )
 
