@@ -89,6 +89,17 @@ Weiter unten: die fünf Experimente, **🚧 Wo die Annahmen enden** und der Expa
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kalibrierung-schwelle-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Rechenmodell sagt für jeden Container, wie wahrscheinlich Standgeld fällig wird. Ob man den Kunden warnen soll, folgt daraus erst zusammen mit den Kosten: Ist ein verpasstes Standgeld viel teurer als eine unnötige Warnung, lohnt sich die Warnung schon bei kleiner Wahrscheinlichkeit. Das gilt aber nur, wenn die Angaben stimmen, also unter vielen Containern mit derselben Angabe auch so oft Standgeld anfällt. Stimmen sie nicht, kann man sie mit bekannten Fällen nachkorrigieren. Das braucht genug Fälle und ersetzt keine fehlende Reihenfolge zwischen den Containern. Die Demo arbeitet mit erfundenen Daten und angenommenen Kosten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/kalibrierung-schwelle-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert Kalibrierung und Schwelle", expanded=True):
     st.markdown(
         """
@@ -336,6 +347,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kalibrierung-schwelle-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind Container mit Merkmalen $x$, dem Ergebnis $y$ (Standgeld fällig oder nicht), eine Vorhersage $\hat p$ und das Kostenverhältnis $r$. Gesucht ist eine Schwelle $t$, ab der eine Maßnahme die erwarteten Kosten klein macht.
+
+| Symbol | Bedeutung |
+|---|---|
+| $p$, $\hat p$ | wahre Wahrscheinlichkeit und Vorhersage des Modells |
+| $r$ | Kosten eines verpassten Standgelds geteilt durch Kosten einer unnötigen Maßnahme |
+| $t$ | Schwelle: Maßnahme, wenn die Vorhersage darüber liegt |
+| $a$, $b$ | in der Kalibrierungsformel: Achsenabschnitt und Steigung; in der Kostenmatrix: Kosten der beiden Fehler |
+| $n_k$, $\bar f_k$, $\bar y_k$ | Zahl der Container, mittlere Vorhersage und beobachtete Häufigkeit im Fach $k$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/kalibrierung-schwelle-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben:** Container mit Merkmalen $x$, Ergebnis $y \in \{0, 1\}$ (1 = Standgeld fällig), eine Vorhersage $\hat p(x) \in (0, 1)$ und ein Kostenverhältnis $r > 0$. **Gesucht:** eine Regel „Maßnahme bei $\hat p > t$“ mit kleinsten erwarteten Kosten.
